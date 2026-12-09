@@ -76,6 +76,8 @@ class LastMove:
     to_cell: str
     captured_ids: tuple[str, ...] = ()
     finished: bool = False
+    from_progress: int = -1
+    to_progress: int = 0
 
 
 @dataclass
@@ -84,12 +86,15 @@ class LudoGame:
     current_player_index: int = 0
     active_roll: int | None = None
     last_roll: int | None = None
+    last_roll_color: str | None = None
+    last_roll_player_name: str | None = None
     consecutive_sixes: int = 0
     status: str = ""
     game_over: bool = False
     winner_color: str | None = None
     history: list[str] = field(default_factory=list)
     last_move: LastMove | None = None
+    move_nonce: int = 0
 
     @classmethod
     def new_game(
@@ -167,6 +172,8 @@ class LudoGame:
 
         player = self.current_player
         self.last_roll = roll
+        self.last_roll_color = player.color
+        self.last_roll_player_name = player.name
         self.last_move = None
 
         if roll == 6:
@@ -211,6 +218,7 @@ class LudoGame:
 
         player = self.current_player
         token = self._token_by_id(token_id)
+        from_progress = token.progress
         from_cell = self.token_cell_id(player.color, token)
         rolled_value = self.active_roll
 
@@ -220,7 +228,10 @@ class LudoGame:
         finished = token.progress == FINISH_PROGRESS
 
         self.last_roll = rolled_value
+        self.last_roll_color = player.color
+        self.last_roll_player_name = player.name
         self.active_roll = None
+        self.move_nonce += 1
         self.last_move = LastMove(
             token_id=token.id,
             color=player.color,
@@ -229,6 +240,8 @@ class LudoGame:
             to_cell=to_cell,
             captured_ids=tuple(captured_ids),
             finished=finished,
+            from_progress=from_progress,
+            to_progress=option.to_progress,
         )
 
         message_parts = [f"{player.name} moved {COLOR_LABELS[player.color]} token {token.number + 1}."]
@@ -266,17 +279,43 @@ class LudoGame:
         self.history.append(message)
         return True, message
 
+    def rename_players(self, player_names: list[str]) -> tuple[bool, str]:
+        """Update player display names mid-match while preserving board progress."""
+        for index, player in enumerate(self.players):
+            raw_name = player_names[index] if index < len(player_names) else ""
+            cleaned = raw_name.strip()
+            player.name = cleaned or f"Player {index + 1}"
+            if self.last_roll_color == player.color:
+                self.last_roll_player_name = player.name
+
+        if self.game_over and self.winner_color is not None:
+            winner = next((p for p in self.players if p.color == self.winner_color), self.current_player)
+            self.status = f"{winner.name} wins the match for {COLOR_LABELS[winner.color]}."
+        elif self.active_roll is not None:
+            self.status = (
+                f"{self.current_player.name} rolled {self.active_roll}. "
+                "Click one of the highlighted tokens on the board."
+            )
+        else:
+            self.status = f"{self.current_player.name} ({COLOR_LABELS[self.current_player.color]}) is ready to roll."
+
+        return True, "Player names updated."
+
     def movable_token_ids(self) -> set[str]:
         return {move.token_id for move in self.legal_moves()}
 
-    def token_cell_id(self, color: str, token: TokenState) -> str:
-        if token.progress == -1:
-            return f"yard-{color}-{token.number}"
-        if 0 <= token.progress <= 50:
-            return f"track-{self.absolute_track_index(color, token.progress)}"
-        if 51 <= token.progress <= 55:
-            return f"lane-{color}-{token.progress - 51}"
+    def cell_id_for_progress(self, color: str, progress: int, token_number: int = 0) -> str:
+        """Map a player color and token progress to a board cell identifier."""
+        if progress == -1:
+            return f"yard-{color}-{token_number}"
+        if 0 <= progress <= 50:
+            return f"track-{self.absolute_track_index(color, progress)}"
+        if 51 <= progress <= 55:
+            return f"lane-{color}-{progress - 51}"
         return f"finish-{color}"
+
+    def token_cell_id(self, color: str, token: TokenState) -> str:
+        return self.cell_id_for_progress(color, token.progress, token.number)
 
     def absolute_track_index(self, color: str, progress: int) -> int:
         return (START_INDICES[color] + progress) % 52
@@ -285,6 +324,21 @@ class LudoGame:
         if progress < 0 or progress >= 51:
             return True
         return self.absolute_track_index(color, progress) in SAFE_TRACK_INDICES
+
+    def would_capture(self, moving_color: str, progress: int) -> list[str]:
+        """Return opposing token ids that would be captured at the given progress."""
+        if progress < 0 or progress > 50 or self.is_safe_position(moving_color, progress):
+            return []
+
+        capture_index = self.absolute_track_index(moving_color, progress)
+        captured: list[str] = []
+        for player in self.players:
+            if player.color == moving_color:
+                continue
+            for token in player.tokens:
+                if 0 <= token.progress <= 50 and self.absolute_track_index(player.color, token.progress) == capture_index:
+                    captured.append(token.id)
+        return captured
 
     def _destination_progress(self, current_progress: int, roll: int) -> int | None:
         if current_progress == FINISH_PROGRESS:
@@ -298,18 +352,9 @@ class LudoGame:
         return destination
 
     def _capture_opponents(self, moving_color: str, progress: int) -> list[str]:
-        if progress < 0 or progress > 50 or self.is_safe_position(moving_color, progress):
-            return []
-
-        capture_index = self.absolute_track_index(moving_color, progress)
-        captured: list[str] = []
-        for player in self.players:
-            if player.color == moving_color:
-                continue
-            for token in player.tokens:
-                if 0 <= token.progress <= 50 and self.absolute_track_index(player.color, token.progress) == capture_index:
-                    token.progress = -1
-                    captured.append(token.id)
+        captured = self.would_capture(moving_color, progress)
+        for token_id in captured:
+            self._token_by_id(token_id).progress = -1
         return captured
 
     def _advance_turn(self) -> None:

@@ -13,9 +13,10 @@ _DICE_CUBE = components.declare_component("classic_ludo_dice_cube", path=str(_CO
 def render_dice_cube(
     state: dict[str, Any],
     key: str = "classic_ludo_dice_cube",
-    height: int = 185,
-) -> None:
-    _DICE_CUBE(
+    height: int = 192,
+) -> dict[str, Any] | None:
+    """Render the interactive 3D dice tray and return click events when rolled."""
+    return _DICE_CUBE(
         dice_state=state,
         height=height,
         key=key,

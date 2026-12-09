@@ -7,11 +7,13 @@
   <title>Classic Ludo Dice</title>
   <style>
     :root {
-      --cube-size: min(118px, 30vw);
-      --pip: #7f5329;
-      --face: linear-gradient(180deg, #fffdf8, #f0e1c6);
-      --edge: rgba(90, 58, 28, 0.26);
-      --shadow: rgba(40, 22, 9, 0.22);
+      --cube-size: 86px;
+      --half: calc(var(--cube-size) / 2);
+      --pip-dark: #201711;
+      --pip-one: #c72727;
+      --accent: #c96b2c;
+      --accent-soft: rgba(201, 107, 44, 0.16);
+      --accent-ring: rgba(201, 107, 44, 0.42);
     }
 
     * {
@@ -22,41 +24,136 @@
     body {
       margin: 0;
       padding: 0;
-      background: transparent;
-      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: transparent !important;
+      font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+      color: #2c2015;
+      user-select: none;
     }
 
-    body {
-      padding: 0;
-    }
-
-    .stage {
-      display: flex;
-      justify-content: center;
+    .tray {
+      display: grid;
+      grid-template-columns: 156px minmax(0, 1fr);
       align-items: center;
-      min-height: 170px;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(255, 252, 247, 0.98) 0%, rgba(242, 229, 208, 0.95) 100%);
+      border: 1px solid rgba(94, 65, 36, 0.14);
+      box-shadow:
+        0 10px 24px rgba(56, 35, 16, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .tray[data-color="red"] {
+      --accent: #d93838;
+      --accent-soft: rgba(217, 56, 56, 0.14);
+      --accent-ring: rgba(217, 56, 56, 0.45);
+    }
+
+    .tray[data-color="green"] {
+      --accent: #189652;
+      --accent-soft: rgba(24, 150, 82, 0.14);
+      --accent-ring: rgba(24, 150, 82, 0.45);
+    }
+
+    .tray[data-color="yellow"] {
+      --accent: #cf940b;
+      --accent-soft: rgba(226, 169, 18, 0.18);
+      --accent-ring: rgba(226, 169, 18, 0.5);
+    }
+
+    .tray[data-color="blue"] {
+      --accent: #275fd0;
+      --accent-soft: rgba(39, 95, 208, 0.14);
+      --accent-ring: rgba(39, 95, 208, 0.45);
+    }
+
+    .dice-pedestal {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 38% 32%, rgba(255, 255, 255, 0.85), rgba(238, 222, 198, 0.72) 64%, rgba(216, 193, 160, 0.85) 100%);
+      border: 2px solid rgba(102, 71, 41, 0.16);
+      box-shadow:
+        inset 0 6px 14px rgba(79, 52, 26, 0.12),
+        0 4px 12px rgba(64, 41, 20, 0.08);
+      transition: border-color 220ms ease, box-shadow 220ms ease, transform 180ms ease;
+    }
+
+    .tray.can-roll .dice-pedestal {
+      cursor: pointer;
+      border-color: var(--accent-ring);
+      box-shadow:
+        inset 0 6px 14px rgba(79, 52, 26, 0.1),
+        0 0 0 5px var(--accent-soft),
+        0 8px 18px rgba(64, 41, 20, 0.14);
+    }
+
+    .tray.can-roll .dice-pedestal:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .tray.can-roll .dice-pedestal:active {
+      transform: translateY(1px) scale(0.98);
     }
 
     .dice-scene {
       position: relative;
-      width: calc(var(--cube-size) + 56px);
-      height: calc(var(--cube-size) + 52px);
+      width: 126px;
+      height: 126px;
       display: flex;
-      justify-content: center;
       align-items: center;
-      perspective: 900px;
+      justify-content: center;
+      perspective: 720px;
     }
 
     .shadow {
       position: absolute;
-      bottom: 10px;
-      width: calc(var(--cube-size) * 0.92);
-      height: 20px;
+      bottom: 8px;
+      width: 78px;
+      height: 18px;
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(43, 24, 11, 0.3), transparent 72%);
-      filter: blur(8px);
-      transform: translateZ(-1px);
-      transition: transform 900ms ease, opacity 900ms ease;
+      background: radial-gradient(ellipse at center, rgba(38, 22, 8, 0.34) 0%, rgba(38, 22, 8, 0.08) 60%, transparent 78%);
+      filter: blur(5px);
+      transform: translateY(0) scale(1);
+      transition: transform 280ms ease, opacity 280ms ease;
+    }
+
+    .shadow.airborne {
+      transform: translateY(8px) scale(0.72);
+      opacity: 0.45;
+    }
+
+    .cube-bounce {
+      transform-style: preserve-3d;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cube-bounce.airborne {
+      transform: translateY(-18px) scale(1.1);
+    }
+
+    .cube-bounce.idle-ready {
+      animation: readyFloat 2.4s ease-in-out infinite;
+    }
+
+    @keyframes readyFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    .cube-stage {
+      transform-style: preserve-3d;
+      transform: rotateX(-16deg) rotateY(18deg);
     }
 
     .cube {
@@ -64,107 +161,198 @@
       width: var(--cube-size);
       height: var(--cube-size);
       transform-style: preserve-3d;
-      transform: rotateX(-26deg) rotateY(34deg);
+      transform: rotateX(0deg) rotateY(0deg);
     }
+
+    /* Solid interior core so no background ever leaks through corners during 3D spin */
+    .core {
+      position: absolute;
+      inset: 2px;
+      background: #dfd0b8;
+      border-radius: 6px;
+    }
+
+    .core-x {
+      transform: rotateY(90deg);
+    }
+
+    .core-y {
+      transform: rotateX(90deg);
+    }
+
+    .core-z {
+      transform: translateZ(0px);
+    }
+
+    .backing {
+      position: absolute;
+      inset: 1px;
+      border-radius: 6px;
+      background: #e5d6be;
+      backface-visibility: visible;
+    }
+
+    .backing-1 { transform: rotateY(0deg) translateZ(calc(var(--half) - 1.5px)); }
+    .backing-2 { transform: rotateY(-90deg) translateZ(calc(var(--half) - 1.5px)); }
+    .backing-3 { transform: rotateX(90deg) translateZ(calc(var(--half) - 1.5px)); }
+    .backing-4 { transform: rotateX(-90deg) translateZ(calc(var(--half) - 1.5px)); }
+    .backing-5 { transform: rotateY(90deg) translateZ(calc(var(--half) - 1.5px)); }
+    .backing-6 { transform: rotateY(180deg) translateZ(calc(var(--half) - 1.5px)); }
 
     .face {
       position: absolute;
       inset: 0;
-      padding: 12%;
+      padding: 13%;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
       align-items: center;
       justify-items: center;
-      border-radius: 22px;
-      background: var(--face);
-      border: 2px solid var(--edge);
+      border-radius: 13px;
+      background: linear-gradient(145deg, #ffffff 0%, #faf4e8 52%, #eadcc4 100%);
+      border: 1.5px solid rgba(110, 79, 45, 0.28);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.56),
-        inset 0 -8px 14px rgba(72, 46, 20, 0.08);
+        inset 0 2px 3px rgba(255, 255, 255, 0.9),
+        inset 0 -5px 10px rgba(96, 68, 38, 0.14);
+      backface-visibility: hidden;
     }
 
-    .face-1 {
-      transform: rotateY(0deg) translateZ(calc(var(--cube-size) / 2));
-    }
-
-    .face-2 {
-      transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / 2));
-    }
-
-    .face-3 {
-      transform: rotateX(90deg) translateZ(calc(var(--cube-size) / 2));
-    }
-
-    .face-4 {
-      transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / 2));
-    }
-
-    .face-5 {
-      transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2));
-    }
-
-    .face-6 {
-      transform: rotateY(180deg) translateZ(calc(var(--cube-size) / 2));
-    }
+    .face-1 { transform: rotateY(0deg) translateZ(var(--half)); }
+    .face-2 { transform: rotateY(-90deg) translateZ(var(--half)); }
+    .face-3 { transform: rotateX(90deg) translateZ(var(--half)); }
+    .face-4 { transform: rotateX(-90deg) translateZ(var(--half)); }
+    .face-5 { transform: rotateY(90deg) translateZ(var(--half)); }
+    .face-6 { transform: rotateY(180deg) translateZ(var(--half)); }
 
     .pip {
-      width: 28%;
+      width: 68%;
       aspect-ratio: 1 / 1;
       border-radius: 999px;
-      background: radial-gradient(circle at 35% 30%, #fff7eb, #d9a36b 42%, var(--pip) 100%);
+      background: radial-gradient(circle at 34% 32%, #48382c 0%, var(--pip-dark) 58%, #0f0a07 100%);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.42),
-        0 3px 6px rgba(71, 43, 18, 0.14);
+        inset 0 2px 3px rgba(0, 0, 0, 0.52),
+        0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .face-1 .pip {
+      width: 88%;
+      background: radial-gradient(circle at 34% 30%, #ef5a5a 0%, var(--pip-one) 56%, #8f1414 100%);
+      box-shadow:
+        inset 0 2px 4px rgba(85, 8, 8, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
     .hidden {
       opacity: 0;
     }
 
-    .top-left {
-      grid-column: 1;
-      grid-row: 1;
+    .top-left { grid-column: 1; grid-row: 1; }
+    .top-center { grid-column: 2; grid-row: 1; }
+    .top-right { grid-column: 3; grid-row: 1; }
+    .middle-left { grid-column: 1; grid-row: 2; }
+    .middle-center { grid-column: 2; grid-row: 2; }
+    .middle-right { grid-column: 3; grid-row: 2; }
+    .bottom-left { grid-column: 1; grid-row: 3; }
+    .bottom-center { grid-column: 2; grid-row: 3; }
+    .bottom-right { grid-column: 3; grid-row: 3; }
+
+    .readout {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      gap: 6px;
     }
 
-    .top-center {
-      grid-column: 2;
-      grid-row: 1;
+    .readout-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(64, 47, 31, 0.68);
     }
 
-    .top-right {
-      grid-column: 3;
-      grid-row: 1;
+    .accent-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      flex-shrink: 0;
     }
 
-    .middle-left {
-      grid-column: 1;
-      grid-row: 2;
+    .value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
     }
 
-    .middle-center {
-      grid-column: 2;
-      grid-row: 2;
+    .big-value {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1;
+      color: #2a1d12;
+      font-variant-numeric: tabular-nums;
+      transition: transform 200ms ease, opacity 180ms ease;
     }
 
-    .middle-right {
-      grid-column: 3;
-      grid-row: 2;
+    .big-value.rolling {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
     }
 
-    .bottom-left {
-      grid-column: 1;
-      grid-row: 3;
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
     }
 
-    .bottom-center {
-      grid-column: 2;
-      grid-row: 3;
+    .hint {
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: rgba(44, 32, 21, 0.78);
     }
 
-    .bottom-right {
-      grid-column: 3;
-      grid-row: 3;
+    .tray.can-roll .tap-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 10px var(--accent-soft);
+    }
+
+    .tap-pill {
+      display: none;
+    }
+
+    @media (max-width: 360px) {
+      .tray {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+
+      .readout {
+        align-items: center;
+      }
     }
   </style>
 </head>
@@ -173,17 +361,39 @@
   <div id="app"></div>
 
   <script>
-    let previousNonce = null;
-    let currentValue = 1;
-
-    const FACE_TRANSFORMS = {
-      1: "rotateX(-20deg) rotateY(24deg)",
-      2: "rotateX(-20deg) rotateY(114deg)",
-      3: "rotateX(-110deg) rotateY(0deg)",
-      4: "rotateX(70deg) rotateY(0deg)",
-      5: "rotateX(-20deg) rotateY(-66deg)",
-      6: "rotateX(-20deg) rotateY(204deg)",
+    const FACE_ROTATIONS = {
+      1: { x: 0, y: 0 },
+      2: { x: 0, y: 90 },
+      3: { x: -90, y: 0 },
+      4: { x: 90, y: 0 },
+      5: { x: 0, y: -90 },
+      6: { x: 0, y: 180 },
     };
+
+    const ALL_PIPS = [
+      "top-left", "top-center", "top-right",
+      "middle-left", "middle-center", "middle-right",
+      "bottom-left", "bottom-center", "bottom-right",
+    ];
+
+    let initialized = false;
+    let previousNonce = null;
+    let cumX = 0;
+    let cumY = 0;
+    let animSeq = 0;
+    let clickSeq = 0;
+    let isRolling = false;
+    let currentState = {
+      value: null,
+      roll_nonce: 0,
+      can_roll: true,
+      accent_color: "red",
+      kicker: "Ready to roll",
+      hint: "Tap the die or press Roll Dice.",
+      badge: "",
+    };
+
+    let els = {};
 
     function sendMessage(type, payload = {}) {
       window.parent.postMessage(
@@ -201,99 +411,248 @@
     }
 
     function setFrameHeight() {
-      const height = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      const tray = els.tray;
+      const height = tray ? Math.ceil(tray.getBoundingClientRect().height) + 6 : 186;
       sendMessage("streamlit:setFrameHeight", { height });
     }
 
+    function emitRollClick() {
+      if (!currentState.can_roll || isRolling) {
+        return;
+      }
+      startPreRollSpin();
+      sendMessage("streamlit:setComponentValue", {
+        value: {
+          kind: "roll",
+          event_id: `dice-${Date.now()}-${++clickSeq}`,
+        },
+      });
+    }
+
     function faceTemplate(face, classes) {
-      const allPips = [
-        "top-left", "top-center", "top-right",
-        "middle-left", "middle-center", "middle-right",
-        "bottom-left", "bottom-center", "bottom-right",
-      ];
       const lookup = new Set(classes);
-      const pips = allPips
+      const pips = ALL_PIPS
         .map((name) => `<span class="pip ${name} ${lookup.has(name) ? "" : "hidden"}"></span>`)
         .join("");
       return `<div class="face face-${face}">${pips}</div>`;
     }
 
-    function render() {
+    function ensureDom() {
+      if (initialized) {
+        return;
+      }
+      initialized = true;
       const app = document.getElementById("app");
       app.innerHTML = `
-          <div class="stage">
+        <div class="tray" id="tray" data-color="red">
+          <div class="dice-pedestal" id="pedestal" role="button" tabindex="0" aria-label="Roll dice">
             <div class="dice-scene">
-              <div class="shadow"></div>
-              <div class="cube">
-                ${faceTemplate(1, ["middle-center"])}
-                ${faceTemplate(2, ["top-left", "bottom-right"])}
-                ${faceTemplate(3, ["top-left", "middle-center", "bottom-right"])}
-                ${faceTemplate(4, ["top-left", "top-right", "bottom-left", "bottom-right"])}
-                ${faceTemplate(5, ["top-left", "top-right", "middle-center", "bottom-left", "bottom-right"])}
-                ${faceTemplate(6, ["top-left", "top-right", "middle-left", "middle-right", "bottom-left", "bottom-right"])}
+              <div class="shadow" id="shadow"></div>
+              <div class="cube-bounce" id="cubeBounce">
+                <div class="cube-stage">
+                  <div class="cube" id="cube">
+                    <div class="core core-x"></div>
+                    <div class="core core-y"></div>
+                    <div class="core core-z"></div>
+                    <div class="backing backing-1"></div>
+                    <div class="backing backing-2"></div>
+                    <div class="backing backing-3"></div>
+                    <div class="backing backing-4"></div>
+                    <div class="backing backing-5"></div>
+                    <div class="backing backing-6"></div>
+                    ${faceTemplate(1, ["middle-center"])}
+                    ${faceTemplate(2, ["top-left", "bottom-right"])}
+                    ${faceTemplate(3, ["top-left", "middle-center", "bottom-right"])}
+                    ${faceTemplate(4, ["top-left", "top-right", "bottom-left", "bottom-right"])}
+                    ${faceTemplate(5, ["top-left", "top-right", "middle-center", "bottom-left", "bottom-right"])}
+                    ${faceTemplate(6, ["top-left", "top-right", "middle-left", "middle-right", "bottom-left", "bottom-right"])}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        `;
+          <div class="readout">
+            <div class="readout-kicker">
+              <span class="accent-dot"></span>
+              <span id="kickerText">Ready to roll</span>
+            </div>
+            <div class="value-row">
+              <span class="big-value" id="bigValue">--</span>
+              <span class="badge" id="badgeText" style="display:none;"></span>
+            </div>
+            <div class="hint" id="hintText">Tap the die or press Roll Dice.</div>
+            <span class="tap-pill" id="tapPill">Tap Die to Roll</span>
+          </div>
+        </div>
+      `;
 
+      els = {
+        tray: document.getElementById("tray"),
+        pedestal: document.getElementById("pedestal"),
+        shadow: document.getElementById("shadow"),
+        cubeBounce: document.getElementById("cubeBounce"),
+        cube: document.getElementById("cube"),
+        kickerText: document.getElementById("kickerText"),
+        bigValue: document.getElementById("bigValue"),
+        badgeText: document.getElementById("badgeText"),
+        hintText: document.getElementById("hintText"),
+      };
+
+      els.pedestal.addEventListener("click", emitRollClick);
+      els.pedestal.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          emitRollClick();
+        }
+      });
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => setFrameHeight()).observe(els.tray);
+      }
       requestAnimationFrame(setFrameHeight);
     }
 
-    function animateDice(value, shouldRoll) {
-      const cube = document.querySelector(".cube");
-      const shadow = document.querySelector(".shadow");
-      if (!cube || !shadow) {
+    function nextSpinAngle(current, targetMod360, minTurns) {
+      const currentNorm = ((current % 360) + 360) % 360;
+      const targetNorm = ((targetMod360 % 360) + 360) % 360;
+      let delta = (targetNorm - currentNorm + 360) % 360;
+      if (delta < 90) {
+        delta += 360;
+      }
+      return current + minTurns * 360 + delta;
+    }
+
+    function updateReadout(showingRollAnimation) {
+      els.tray.dataset.color = currentState.accent_color || "red";
+      els.tray.classList.toggle("can-roll", Boolean(currentState.can_roll) && !showingRollAnimation);
+      els.pedestal.setAttribute("aria-disabled", currentState.can_roll ? "false" : "true");
+
+      if (showingRollAnimation) {
+        els.kickerText.textContent = "Rolling Dice";
+        els.bigValue.textContent = "Rolling...";
+        els.bigValue.classList.add("rolling");
+        els.badgeText.style.display = "none";
+        els.hintText.textContent = "Tumbling across the board...";
+        els.cubeBounce.classList.remove("idle-ready");
         return;
       }
 
-      const finalTransform = FACE_TRANSFORMS[value] || FACE_TRANSFORMS[1];
-      if (!shouldRoll) {
-        cube.style.transition = "transform 600ms ease";
-        cube.style.transform = finalTransform;
-        shadow.style.transform = "translateY(0)";
-        shadow.style.opacity = "1";
-        return;
+      els.kickerText.textContent = currentState.kicker || "Dice";
+      els.bigValue.classList.remove("rolling");
+      const val = currentState.value;
+      els.bigValue.textContent = val ? String(val) : "--";
+
+      if (currentState.badge) {
+        els.badgeText.textContent = currentState.badge;
+        els.badgeText.style.display = "inline-flex";
+      } else {
+        els.badgeText.style.display = "none";
       }
 
-      const extraX = 720 + Math.floor(Math.random() * 5) * 90;
-      const extraY = 900 + Math.floor(Math.random() * 5) * 90;
-      cube.style.transition = "transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1)";
-      shadow.style.transition = "transform 900ms ease, opacity 900ms ease";
+      els.hintText.textContent = currentState.hint || "";
+      els.cubeBounce.classList.toggle("idle-ready", Boolean(currentState.can_roll));
+    }
 
+    function startPreRollSpin() {
+      isRolling = true;
+      const mySeq = ++animSeq;
+      updateReadout(true);
+
+      els.cubeBounce.classList.add("airborne");
+      els.shadow.classList.add("airborne");
+
+      cumX += 360;
+      cumY += 450;
+      els.cube.style.transition = "transform 420ms cubic-bezier(0.3, 0.7, 0.4, 1)";
       requestAnimationFrame(() => {
-        cube.style.transform = `rotateX(${extraX}deg) rotateY(${extraY}deg)`;
-        shadow.style.transform = "translateY(8px) scale(1.08)";
-        shadow.style.opacity = "0.72";
+        if (mySeq !== animSeq) return;
+        els.cube.style.transform = `rotateX(${cumX}deg) rotateY(${cumY}deg)`;
+      });
+    }
+
+    function animateToValue(value, shouldRoll) {
+      const target = FACE_ROTATIONS[value] || FACE_ROTATIONS[1];
+      const mySeq = ++animSeq;
+
+      if (!shouldRoll) {
+        isRolling = false;
+        cumX = target.x;
+        cumY = target.y;
+        els.cubeBounce.classList.remove("airborne");
+        els.shadow.classList.remove("airborne");
+        els.cube.style.transition = "transform 280ms ease-out";
+        els.cube.style.transform = `rotateX(${cumX}deg) rotateY(${cumY}deg)`;
+        updateReadout(false);
+        return;
+      }
+
+      isRolling = true;
+      updateReadout(true);
+
+      // Ensure cube lifts up, spins through 2+ crisp full rotations, and drops cleanly on target face
+      const minTurnsX = 2 + Math.floor(Math.random() * 2);
+      const minTurnsY = 2 + Math.floor(Math.random() * 2);
+      cumX = nextSpinAngle(cumX, target.x, minTurnsX);
+      cumY = nextSpinAngle(cumY, target.y, minTurnsY);
+
+      els.cubeBounce.classList.add("airborne");
+      els.shadow.classList.add("airborne");
+
+      els.cube.style.transition = "transform 640ms cubic-bezier(0.16, 0.88, 0.28, 1)";
+      requestAnimationFrame(() => {
+        if (mySeq !== animSeq) return;
+        els.cube.style.transform = `rotateX(${cumX}deg) rotateY(${cumY}deg)`;
       });
 
+      // Drop back onto the tray near end of spin for tactile landing
       window.setTimeout(() => {
-        cube.style.transition = "transform 680ms cubic-bezier(0.2, 0.8, 0.2, 1)";
-        cube.style.transform = finalTransform;
-        shadow.style.transform = "translateY(0) scale(1)";
-        shadow.style.opacity = "1";
-      }, 160);
+        if (mySeq !== animSeq) return;
+        els.cubeBounce.classList.remove("airborne");
+        els.shadow.classList.remove("airborne");
+      }, 420);
+
+      // Reveal landed number cleanly as cube settles
+      window.setTimeout(() => {
+        if (mySeq !== animSeq) return;
+        isRolling = false;
+        cumX = ((target.x % 360) + 360) % 360;
+        cumY = ((target.y % 360) + 360) % 360;
+        els.cube.style.transition = "none";
+        els.cube.style.transform = `rotateX(${cumX}deg) rotateY(${cumY}deg)`;
+        void els.cube.offsetWidth;
+        updateReadout(false);
+      }, 650);
     }
 
     window.addEventListener("message", (event) => {
       if (!event.data || event.data.type !== "streamlit:render") {
         return;
       }
+      ensureDom();
 
-      const state = event.data.args?.dice_state || {};
-      const nextValue = Number(state.value || 1);
-      const nextNonce = Number(state.roll_nonce || 0);
-      const shouldRoll = previousNonce !== null && nextNonce !== previousNonce;
+      const next = event.data.args?.dice_state || {};
+      const nextValue = Number(next.value || 1);
+      const nextNonce = Number(next.roll_nonce || 0);
+      const shouldRoll = previousNonce !== null && nextNonce !== previousNonce && nextNonce > 0;
 
-      currentValue = nextValue;
-      render();
-      animateDice(currentValue, shouldRoll);
+      currentState = {
+        value: next.value ?? null,
+        roll_nonce: nextNonce,
+        can_roll: Boolean(next.can_roll),
+        accent_color: String(next.accent_color || "red"),
+        kicker: String(next.kicker || "Dice"),
+        hint: String(next.hint || ""),
+        badge: String(next.badge || ""),
+      };
+
+      animateToValue(nextValue, shouldRoll);
       previousNonce = nextNonce;
+      requestAnimationFrame(setFrameHeight);
     });
 
     window.addEventListener("load", () => {
+      ensureDom();
       setComponentReady();
-      render();
-      animateDice(currentValue, false);
       setFrameHeight();
     });
   </script>

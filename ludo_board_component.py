@@ -13,8 +13,9 @@ _LUDO_BOARD = components.declare_component("classic_offline_ludo_board", path=st
 def render_ludo_board(
     state: dict[str, Any],
     key: str = "classic_offline_ludo_board",
-    height: int = 820,
+    height: int = 680,
 ) -> dict[str, Any] | None:
+    """Render the interactive Ludo board and return token click events."""
     return _LUDO_BOARD(
         board_state=state,
         height=height,

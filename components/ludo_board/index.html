@@ -7,11 +7,22 @@
   <title>Classic Ludo Board</title>
   <style>
     :root {
-      --red: #ef2d2d;
-      --green: #0ea446;
-      --yellow: #ffd81f;
-      --blue: #244da8;
-      --grid: #111111;
+      --red: #de3535;
+      --red-deep: #b31d1d;
+      --red-soft: #fdeaea;
+      --green: #169750;
+      --green-deep: #0d723a;
+      --green-soft: #e6f7ed;
+      --yellow: #f0b414;
+      --yellow-deep: #c58c04;
+      --yellow-soft: #fef7de;
+      --blue: #255fd1;
+      --blue-deep: #1844a3;
+      --blue-soft: #e8f0fd;
+      --board-bg: #fcf8ef;
+      --grid-line: rgba(96, 72, 46, 0.34);
+      --frame-dark: #432a17;
+      --frame-light: #714d30;
     }
 
     * {
@@ -22,25 +33,39 @@
     body {
       margin: 0;
       padding: 0;
-      background: transparent;
-      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-    }
-
-    body {
-      padding: 2px;
+      background: transparent !important;
+      font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+      user-select: none;
     }
 
     .stage {
-      width: min(100%, 720px);
+      width: 100%;
+      max-width: 676px;
       margin: 0 auto;
+      padding: 6px 8px 14px;
     }
 
-    .board-wrap {
+    .board-frame {
+      position: relative;
+      padding: 11px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, var(--frame-light) 0%, var(--frame-dark) 100%);
+      box-shadow:
+        0 18px 38px rgba(48, 28, 12, 0.22),
+        0 4px 10px rgba(48, 28, 12, 0.14),
+        inset 0 1px 1px rgba(255, 232, 198, 0.32),
+        inset 0 -2px 4px rgba(24, 12, 4, 0.45);
+    }
+
+    .board-surface {
       position: relative;
       aspect-ratio: 1 / 1;
-      background: #ffffff;
-      border: 2px solid var(--grid);
-      box-shadow: 0 12px 24px rgba(31, 20, 12, 0.1);
+      width: 100%;
+      border-radius: 13px;
+      overflow: hidden;
+      background: var(--board-bg);
+      border: 2px solid #3c2614;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
     }
 
     .board-decoration,
@@ -54,58 +79,146 @@
 
     .board-decoration {
       pointer-events: none;
+      z-index: 1;
     }
 
+    .board-grid {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Home Corner Yards */
     .home-panel {
       position: relative;
-      border: 2px solid var(--grid);
+      border: 1.5px solid #49311e;
+      transition: filter 250ms ease, opacity 250ms ease, box-shadow 250ms ease;
     }
 
     .home-panel::before {
       content: "";
       position: absolute;
-      inset: 12%;
+      inset: 11.5%;
       border-radius: 18px;
-      background: #ffffff;
-      border: 2px solid var(--grid);
+      background: linear-gradient(160deg, #ffffff 0%, #f8f2e7 100%);
+      border: 1.5px solid rgba(60, 38, 20, 0.35);
+      box-shadow:
+        inset 0 2px 6px rgba(60, 38, 20, 0.08),
+        0 4px 12px rgba(28, 16, 6, 0.16);
     }
 
     .home-panel.red {
       grid-column: 1 / span 6;
       grid-row: 1 / span 6;
-      background: var(--red);
+      background: linear-gradient(145deg, #eb4747 0%, var(--red-deep) 100%);
     }
 
     .home-panel.green {
       grid-column: 10 / span 6;
       grid-row: 1 / span 6;
-      background: var(--green);
+      background: linear-gradient(145deg, #1fae5f 0%, var(--green-deep) 100%);
     }
 
     .home-panel.yellow {
       grid-column: 10 / span 6;
       grid-row: 10 / span 6;
-      background: var(--yellow);
+      background: linear-gradient(145deg, #f8c62f 0%, var(--yellow-deep) 100%);
     }
 
     .home-panel.blue {
       grid-column: 1 / span 6;
       grid-row: 10 / span 6;
-      background: var(--blue);
+      background: linear-gradient(145deg, #3470e4 0%, var(--blue-deep) 100%);
     }
 
-    .center-diamond {
+    .home-panel.inactive {
+      filter: saturate(0.32) brightness(0.95);
+      opacity: 0.72;
+    }
+
+    .home-panel.active-turn::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 16px;
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+      animation: cornerPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes cornerPulse {
+      0%, 100% {
+        opacity: 0.95;
+      }
+      50% {
+        opacity: 0.45;
+      }
+    }
+
+    .yard-nameplate {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 72%;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid rgba(64, 44, 24, 0.2);
+      box-shadow: 0 2px 6px rgba(48, 30, 14, 0.1);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      z-index: 2;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .yard-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .yard-dot.red { background: var(--red); }
+    .yard-dot.green { background: var(--green); }
+    .yard-dot.yellow { background: var(--yellow); }
+    .yard-dot.blue { background: var(--blue); }
+
+    .yard-name {
+      font-size: clamp(9px, 1.55vw, 12px);
+      font-weight: 700;
+      color: #2f2115;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .home-panel.active-turn .yard-nameplate {
+      border-color: #2f2115;
+      box-shadow: 0 3px 10px rgba(40, 22, 8, 0.22);
+    }
+
+    .home-panel.inactive .yard-nameplate {
+      background: rgba(255, 255, 255, 0.72);
+      color: rgba(64, 47, 31, 0.55);
+    }
+
+    /* Classic 4-Triangle Center Home Finish */
+    .center-home {
       grid-column: 7 / span 3;
       grid-row: 7 / span 3;
-      background: conic-gradient(from 225deg,
-          var(--red) 0deg 90deg,
-          var(--green) 90deg 180deg,
-          var(--yellow) 180deg 270deg,
-          var(--blue) 270deg 360deg);
-      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-      border: 2px solid var(--grid);
+      position: relative;
+      border: 1.5px solid #49311e;
+      overflow: hidden;
     }
 
+    .center-home svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Grid Cells */
     .cell {
       position: relative;
       display: flex;
@@ -120,239 +233,287 @@
     .cell.start,
     .cell.arrow-cell,
     .cell.safe-cell {
-      border: 1px solid var(--grid);
-      background: #ffffff;
+      border-right: 1px solid var(--grid-line);
+      border-bottom: 1px solid var(--grid-line);
+      background: var(--board-bg);
     }
+
+    /* Remove outer double borders where track meets frame */
+    .cell[data-row="0"].track,
+    .cell[data-row="0"].arrow-cell { border-top: none; }
+    .cell[data-col="0"].track,
+    .cell[data-col="0"].arrow-cell { border-left: none; }
 
     .cell.lane.red,
     .cell.start.red {
-      background: #f03b3b;
+      background: linear-gradient(145deg, #ee4b4b, var(--red));
     }
 
     .cell.lane.green,
     .cell.start.green {
-      background: #1aa34b;
+      background: linear-gradient(145deg, #21b161, var(--green));
     }
 
     .cell.lane.yellow,
     .cell.start.yellow {
-      background: #ffd91f;
+      background: linear-gradient(145deg, #f9cb38, var(--yellow));
     }
 
     .cell.lane.blue,
     .cell.start.blue {
-      background: #2552aa;
+      background: linear-gradient(145deg, #3573e6, var(--blue));
     }
 
-    .cell.home-zone,
-    .cell.blank,
-    .cell.center-anchor {
-      background: transparent;
+    .cell.lane {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
     }
 
-    .cell.yard-slot {
-      background: transparent;
-    }
+    .cell.safe-cell.red { background: #fdf0f0; }
+    .cell.safe-cell.green { background: #ebf8f0; }
+    .cell.safe-cell.yellow { background: #fef9e5; }
+    .cell.safe-cell.blue { background: #edf3fe; }
 
     .cell.yard-slot::before {
       content: "";
       position: absolute;
-      width: 78%;
-      height: 78%;
+      width: 82%;
+      height: 82%;
       border-radius: 999px;
-      background: radial-gradient(circle at 30% 28%, #ffffff, #ececec 60%, #dddddd 100%);
-      border: 2px solid rgba(0, 0, 0, 0.18);
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f1e9dc 72%, #e2d4be 100%);
+      border: 2px solid rgba(64, 44, 24, 0.2);
+      box-shadow: inset 0 2px 4px rgba(56, 36, 18, 0.12);
     }
 
-    .cell.finish {
-      background: transparent;
+    .cell.yard-slot.red::before { border-color: rgba(210, 45, 45, 0.45); background: radial-gradient(circle at 35% 30%, #fff, var(--red-soft)); }
+    .cell.yard-slot.green::before { border-color: rgba(20, 140, 74, 0.45); background: radial-gradient(circle at 35% 30%, #fff, var(--green-soft)); }
+    .cell.yard-slot.yellow::before { border-color: rgba(205, 148, 8, 0.48); background: radial-gradient(circle at 35% 30%, #fff, var(--yellow-soft)); }
+    .cell.yard-slot.blue::before { border-color: rgba(34, 88, 198, 0.45); background: radial-gradient(circle at 35% 30%, #fff, var(--blue-soft)); }
+
+    .cell-icon {
+      width: 68%;
+      height: 68%;
+      display: block;
+      pointer-events: none;
     }
 
-    .cell.safe-cell::before {
-      content: "";
+    /* Token Overlay & Target Preview */
+    .token-layer {
       position: absolute;
-      width: 66%;
-      height: 66%;
-      background: currentColor;
-      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
     }
 
-    .cell.safe-cell.red {
-      color: #d91c1c;
-    }
-
-    .cell.safe-cell.green {
-      color: #0f8d3a;
-    }
-
-    .cell.safe-cell.yellow {
-      color: #e0be10;
-    }
-
-    .cell.safe-cell.blue {
-      color: #1a4396;
-    }
-
-    .cell.arrow-cell::before {
-      content: "";
+    .target-indicator {
       position: absolute;
-      width: 70%;
-      height: 70%;
-      background: currentColor;
-    }
-
-    .cell.arrow-up.blue {
-      color: #2b55a8;
-    }
-
-    .cell.arrow-down.green {
-      color: #1d9d48;
-    }
-
-    .cell.arrow-left.yellow {
-      color: #d4b112;
-    }
-
-    .cell.arrow-right.red {
-      color: #d72424;
-    }
-
-    .cell.arrow-up::before {
-      clip-path: polygon(50% 4%, 86% 48%, 64% 48%, 64% 96%, 36% 96%, 36% 48%, 14% 48%);
-    }
-
-    .cell.arrow-down::before {
-      clip-path: polygon(14% 52%, 36% 52%, 36% 4%, 64% 4%, 64% 52%, 86% 52%, 50% 96%);
-    }
-
-    .cell.arrow-left::before {
-      clip-path: polygon(4% 50%, 48% 14%, 48% 36%, 96% 36%, 96% 64%, 48% 64%, 48% 86%);
-    }
-
-    .cell.arrow-right::before {
-      clip-path: polygon(52% 14%, 96% 50%, 52% 86%, 52% 64%, 4% 64%, 4% 36%, 52% 36%);
-    }
-
-    .token-stack {
-      position: relative;
-      z-index: 1;
-      width: 92%;
-      display: grid;
-      gap: 2px;
-      justify-items: center;
+      width: 6.2%;
+      height: 6.2%;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 120ms ease, left 100ms ease, top 100ms ease;
+      z-index: 4;
+      display: flex;
       align-items: center;
+      justify-content: center;
     }
 
-    .token-stack.count-1 {
-      width: 62%;
-      grid-template-columns: minmax(0, 1fr);
+    .target-indicator.visible {
+      opacity: 1;
     }
 
-    .token-stack.count-2,
-    .token-stack.count-3,
-    .token-stack.count-4 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .target-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 3px dashed #2e2012;
+      background: rgba(255, 224, 118, 0.34);
+      animation: targetSpin 4s linear infinite;
     }
 
-    .cell.yard-slot .token-stack {
-      width: 58%;
+    .target-indicator.capture .target-ring {
+      border-color: #c91f1f;
+      background: rgba(235, 64, 52, 0.28);
     }
 
+    .target-indicator.finish .target-ring {
+      border-color: #b77905;
+      background: rgba(255, 215, 64, 0.42);
+    }
+
+    .target-tag {
+      position: absolute;
+      top: -16px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: #2e2012;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .target-indicator.capture .target-tag { background: #c91f1f; }
+    .target-indicator.finish .target-tag { background: #b77905; }
+
+    @keyframes targetSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .ripple {
+      position: absolute;
+      width: 6.5%;
+      height: 6.5%;
+      transform: translate(-50%, -50%) scale(0.5);
+      border-radius: 999px;
+      border: 3px solid #e03c3c;
+      opacity: 0.95;
+      pointer-events: none;
+      animation: rippleOut 520ms ease-out forwards;
+    }
+
+    @keyframes rippleOut {
+      0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.75);
+        opacity: 0;
+      }
+    }
+
+    /* Tactile Ludo Pawn Tokens */
     .token {
-      position: relative;
-      border: 1px solid rgba(0, 0, 0, 0.18);
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.92);
       padding: 0;
       margin: 0;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 999px;
       cursor: default;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition:
+        left 130ms cubic-bezier(0.25, 0.9, 0.3, 1),
+        top 130ms cubic-bezier(0.25, 0.9, 0.3, 1),
+        width 130ms ease,
+        height 130ms ease,
+        transform 130ms ease,
+        box-shadow 150ms ease;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.58),
-        0 2px 6px rgba(0, 0, 0, 0.12);
+        0 3px 6px rgba(28, 16, 6, 0.34),
+        0 1px 2px rgba(28, 16, 6, 0.22),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.25),
+        inset 0 2px 3px rgba(255, 255, 255, 0.65);
     }
 
     .token::before {
       content: "";
       position: absolute;
-      inset: 18%;
+      inset: 17%;
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.06));
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.05) 70%);
+      pointer-events: none;
     }
 
-    .token::after {
-      content: "";
-      position: absolute;
-      inset: 9% 20% 45% 20%;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.45);
-      filter: blur(1px);
+    .token-num {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(8px, 1.35vw, 11px);
+      font-weight: 800;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+
+    .token.yellow .token-num {
+      color: #3c2604;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
     }
 
     .token.red {
-      background: radial-gradient(circle at 35% 30%, #fffbfb, #ff6a6a 42%, #dd2020 100%);
+      background: radial-gradient(circle at 35% 30%, #ff8282 0%, #e53535 55%, #a81818 100%);
     }
 
     .token.green {
-      background: radial-gradient(circle at 35% 30%, #fbfffc, #63db8f 42%, #0a9a38 100%);
+      background: radial-gradient(circle at 35% 30%, #6ce49b 0%, #169a52 55%, #0b6633 100%);
     }
 
     .token.yellow {
-      background: radial-gradient(circle at 35% 30%, #fffef8, #ffe96a 42%, #efc411 100%);
+      background: radial-gradient(circle at 35% 30%, #fff089 0%, #f1b615 55%, #ba8304 100%);
     }
 
     .token.blue {
-      background: radial-gradient(circle at 35% 30%, #fbfdff, #6da8ff 42%, #2657c8 100%);
+      background: radial-gradient(circle at 35% 30%, #83b4ff 0%, #2763d4 55%, #163d94 100%);
+    }
+
+    .token.hopping {
+      z-index: 40 !important;
+      transform: translate(-50%, -62%) scale(1.22);
+      box-shadow:
+        0 10px 18px rgba(24, 14, 5, 0.36),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.22),
+        inset 0 2px 3px rgba(255, 255, 255, 0.72);
     }
 
     .token.movable {
       cursor: pointer;
+      z-index: 30;
+      animation: tokenPulse 1.15s ease-in-out infinite;
+    }
+
+    .token.movable:hover,
+    .token.movable:focus-visible {
+      outline: none;
+      transform: translate(-50%, -56%) scale(1.18);
+      z-index: 35;
+    }
+
+    .token.last-moved:not(.movable) {
       box-shadow:
-        0 0 0 2px rgba(255, 255, 255, 0.9),
-        0 0 0 5px rgba(255, 218, 102, 0.85),
-        inset 0 1px 0 rgba(255, 255, 255, 0.58),
-        0 4px 8px rgba(0, 0, 0, 0.18);
-      animation: pulse 1.25s ease-in-out infinite;
+        0 0 0 2.5px rgba(44, 32, 21, 0.78),
+        0 4px 8px rgba(28, 16, 6, 0.3),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.24),
+        inset 0 2px 3px rgba(255, 255, 255, 0.65);
     }
 
-    .token.movable:hover {
-      transform: scale(1.04);
-    }
-
-    .token.last-moved {
-      box-shadow:
-        0 0 0 2px rgba(0, 0, 0, 0.78),
-        inset 0 1px 0 rgba(255, 255, 255, 0.58),
-        0 4px 8px rgba(0, 0, 0, 0.18);
-    }
-
-    .token:disabled {
-      opacity: 1;
-    }
-
-    @keyframes pulse {
-
-      0%,
-      100% {
-        transform: scale(1);
+    @keyframes tokenPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 2px rgba(255, 255, 255, 0.96),
+          0 0 0 5px rgba(255, 206, 62, 0.88),
+          0 5px 12px rgba(28, 16, 6, 0.36);
       }
-
       50% {
-        transform: scale(1.05);
+        box-shadow:
+          0 0 0 3px rgba(255, 255, 255, 1),
+          0 0 0 8px rgba(255, 206, 62, 0.35),
+          0 7px 14px rgba(28, 16, 6, 0.42);
       }
     }
 
-    @media (max-width: 760px) {
-      .board-wrap {
-        border-width: 2px;
+    @media (max-width: 520px) {
+      .board-frame {
+        padding: 7px;
+        border-radius: 16px;
       }
 
-      .cell.track,
-      .cell.lane,
-      .cell.start,
-      .cell.arrow-cell,
-      .cell.safe-cell {
-        border-width: 1px;
+      .board-surface {
+        border-radius: 10px;
+      }
+
+      .yard-nameplate {
+        padding: 2px 6px;
       }
     }
   </style>
@@ -387,57 +548,69 @@
       blue: [[10, 1], [10, 4], [13, 1], [13, 4]],
     };
 
-    const FINISH = {
-      red: [6, 6],
-      green: [6, 8],
-      yellow: [8, 8],
-      blue: [8, 6],
+    const FINISH_CLUSTERS = {
+      red: {
+        1: [[6.48, 7.50]],
+        2: [[6.42, 7.20], [6.42, 7.80]],
+        3: [[6.36, 7.12], [6.36, 7.88], [6.72, 7.50]],
+        4: [[6.34, 7.05], [6.34, 7.50], [6.34, 7.95], [6.72, 7.50]],
+      },
+      green: {
+        1: [[7.50, 6.48]],
+        2: [[7.20, 6.42], [7.80, 6.42]],
+        3: [[7.12, 6.36], [7.88, 6.36], [7.50, 6.72]],
+        4: [[7.05, 6.34], [7.50, 6.34], [7.95, 6.34], [7.50, 6.72]],
+      },
+      yellow: {
+        1: [[8.52, 7.50]],
+        2: [[8.58, 7.20], [8.58, 7.80]],
+        3: [[8.64, 7.12], [8.64, 7.88], [8.28, 7.50]],
+        4: [[8.66, 7.05], [8.66, 7.50], [8.66, 7.95], [8.28, 7.50]],
+      },
+      blue: {
+        1: [[7.50, 8.52]],
+        2: [[7.20, 8.58], [7.80, 8.58]],
+        3: [[7.12, 8.64], [7.88, 8.64], [7.50, 8.28]],
+        4: [[7.05, 8.66], [7.50, 8.66], [7.95, 8.66], [7.50, 8.28]],
+      },
     };
 
     const START_TRACK_INDEX = { red: 0, green: 13, yellow: 26, blue: 39 };
     const ENTRY_TRACK_INDEX = { green: 11, yellow: 24, blue: 37, red: 50 };
     const STAR_TRACK_INDEX = { red: 8, green: 21, yellow: 34, blue: 47 };
+    const COLOR_HEX = {
+      red: "#d92b2b",
+      green: "#138646",
+      yellow: "#c58c04",
+      blue: "#1d52bf",
+    };
 
-    const currentState = { placements: {} };
+    let boardInitialized = false;
     let clickCounter = 0;
+    let lastAnimatedMoveNonce = 0;
+    let animRunId = 0;
+    const tokenElements = new Map();
+    let currentBoardState = { players: [], tokens: [], active_colors: [], current_color: null, move_nonce: 0, last_move: null };
 
     function keyOf(row, col) {
       return `${row}-${col}`;
     }
 
     const trackLookup = new Map();
-    TRACK.forEach(([row, col], index) => {
-      trackLookup.set(keyOf(row, col), index);
-    });
+    TRACK.forEach(([row, col], index) => trackLookup.set(keyOf(row, col), index));
 
     const laneLookup = new Map();
     Object.entries(LANES).forEach(([color, cells]) => {
-      cells.forEach(([row, col], index) => {
-        laneLookup.set(keyOf(row, col), { color, index });
-      });
+      cells.forEach(([row, col], index) => laneLookup.set(keyOf(row, col), { color, index }));
     });
 
     const yardLookup = new Map();
     Object.entries(YARDS).forEach(([color, cells]) => {
-      cells.forEach(([row, col], index) => {
-        yardLookup.set(keyOf(row, col), { color, index });
-      });
-    });
-
-    const finishLookup = new Map();
-    Object.entries(FINISH).forEach(([color, [row, col]]) => {
-      finishLookup.set(keyOf(row, col), color);
+      cells.forEach(([row, col], index) => yardLookup.set(keyOf(row, col), { color, index }));
     });
 
     function sendMessage(type, payload = {}) {
-      window.parent.postMessage(
-        {
-          isStreamlitMessage: true,
-          type,
-          ...payload,
-        },
-        "*",
-      );
+      window.parent.postMessage({ isStreamlitMessage: true, type, ...payload }, "*");
     }
 
     function setComponentReady() {
@@ -445,173 +618,470 @@
     }
 
     function setFrameHeight() {
-      const height = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      const stage = document.getElementById("stage");
+      const height = stage ? Math.ceil(stage.getBoundingClientRect().height) + 4 : 680;
       sendMessage("streamlit:setFrameHeight", { height });
     }
 
-    function setComponentValue(value) {
-      sendMessage("streamlit:setComponentValue", { value });
-    }
-
     function emitTokenClick(tokenId) {
-      setComponentValue({
-        kind: "token",
-        token_id: tokenId,
-        event_id: `token-${++clickCounter}`,
+      sendMessage("streamlit:setComponentValue", {
+        value: {
+          kind: "token",
+          token_id: tokenId,
+          event_id: `token-${Date.now()}-${++clickCounter}`,
+        },
       });
     }
 
-    function quadrantColor(row, col) {
-      if (row <= 5 && col <= 5) return "red";
-      if (row <= 5 && col >= 9) return "green";
-      if (row >= 9 && col >= 9) return "yellow";
-      if (row >= 9 && col <= 5) return "blue";
-      return null;
-    }
-
-    function placementsFor(cellId) {
-      return currentState.placements?.[cellId] || [];
-    }
-
-    function buildTokens(tokens) {
-      if (!tokens.length) {
-        return "";
-      }
-
-      const stackClass = `token-stack count-${Math.min(tokens.length, 4)}`;
-      const buttons = tokens
-        .map((token) => {
-          const clickable = token.movable ? `data-token-id="${token.id}"` : "";
-          const disabled = token.movable ? "" : "disabled";
-          const classes = ["token", token.color];
-          if (token.movable) classes.push("movable");
-          if (token.last_moved) classes.push("last-moved");
-          return `<button type="button" class="${classes.join(" ")}" ${clickable} ${disabled}></button>`;
-        })
-        .join("");
-
-      return `<div class="${stackClass}">${buttons}</div>`;
-    }
-
-    function buildDecorations() {
+    function starSvg(strokeColor, fillColor) {
       return `
-          <div class="home-panel red"></div>
-          <div class="home-panel green"></div>
-          <div class="home-panel yellow"></div>
-          <div class="home-panel blue"></div>
-          <div class="center-diamond"></div>
-        `;
+        <svg class="cell-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.4l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 16.95l-5.7 3.01 1.09-6.35-4.62-4.5 6.38-.93z"
+            fill="${fillColor}" stroke="${strokeColor}" stroke-width="1.35" stroke-linejoin="round" />
+        </svg>
+      `;
+    }
+
+    function arrowSvg(rotationDeg, color) {
+      return `
+        <svg class="cell-icon" viewBox="0 0 24 24" style="transform: rotate(${rotationDeg}deg);" aria-hidden="true">
+          <path d="M4.5 12h12.2m0 0l-4.6-4.6M16.7 12l-4.6 4.6"
+            fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      `;
+    }
+
+    function startSvg(rotationDeg) {
+      return `
+        <svg class="cell-icon" viewBox="0 0 24 24" style="transform: rotate(${rotationDeg}deg);" aria-hidden="true">
+          <path d="M12 3.2l2.3 4.65 5.13.75-3.71 3.62.88 5.11L12 14.92l-4.6 2.41.88-5.11-3.71-3.62 5.13-.75z"
+            fill="rgba(255,255,255,0.92)" />
+        </svg>
+      `;
+    }
+
+    function buildCenterSvg() {
+      return `
+        <div class="center-home">
+          <svg viewBox="0 0 300 300" aria-hidden="true">
+            <defs>
+              <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="0.5">
+                <stop offset="0%" stop-color="#ec4a4a" />
+                <stop offset="100%" stop-color="#c32222" />
+              </linearGradient>
+              <linearGradient id="gGreen" x1="0.5" y1="0" x2="0.5" y2="1">
+                <stop offset="0%" stop-color="#22b262" />
+                <stop offset="100%" stop-color="#10783e" />
+              </linearGradient>
+              <linearGradient id="gYellow" x1="1" y1="0.5" x2="0" y2="0.5">
+                <stop offset="0%" stop-color="#f8c834" />
+                <stop offset="100%" stop-color="#ca9006" />
+              </linearGradient>
+              <linearGradient id="gBlue" x1="0.5" y1="1" x2="0.5" y2="0">
+                <stop offset="0%" stop-color="#3572e5" />
+                <stop offset="100%" stop-color="#1946a6" />
+              </linearGradient>
+            </defs>
+            <polygon points="0,0 150,150 0,300" fill="url(#gRed)" />
+            <polygon points="0,0 300,0 150,150" fill="url(#gGreen)" />
+            <polygon points="300,0 300,300 150,150" fill="url(#gYellow)" />
+            <polygon points="0,300 150,150 300,300" fill="url(#gBlue)" />
+            <line x1="0" y1="0" x2="300" y2="300" stroke="#49311e" stroke-width="3" />
+            <line x1="300" y1="0" x2="0" y2="300" stroke="#49311e" stroke-width="3" />
+            <circle cx="150" cy="150" r="24" fill="#fffaf0" stroke="#49311e" stroke-width="3" />
+            <path d="M138 156l3.2-11 4.8 4.4 4-6.4 4 6.4 4.8-4.4 3.2 11z"
+              fill="#eab308" stroke="#854d0e" stroke-width="1.4" stroke-linejoin="round" />
+          </svg>
+        </div>
+      `;
     }
 
     function cellMarkup(row, col) {
       const coordKey = keyOf(row, col);
       const classes = ["cell"];
-      let cellId = null;
-      let content = "";
+      let inner = "";
 
       if (trackLookup.has(coordKey)) {
         const trackIndex = trackLookup.get(coordKey);
         classes.push("track");
-        cellId = `track-${trackIndex}`;
 
         Object.entries(STAR_TRACK_INDEX).forEach(([color, index]) => {
           if (trackIndex === index) {
             classes.push("safe-cell", color);
+            inner = starSvg(COLOR_HEX[color], COLOR_HEX[color]);
           }
         });
 
         Object.entries(START_TRACK_INDEX).forEach(([color, index]) => {
           if (trackIndex === index) {
             classes.push("start", color);
+            const rot = { red: 0, green: 90, yellow: 180, blue: 270 }[color];
+            inner = startSvg(rot);
           }
         });
 
         Object.entries(ENTRY_TRACK_INDEX).forEach(([color, index]) => {
           if (trackIndex === index) {
             classes.push("arrow-cell", color);
-            if (color === "red") classes.push("arrow-right");
-            if (color === "green") classes.push("arrow-down");
-            if (color === "yellow") classes.push("arrow-left");
-            if (color === "blue") classes.push("arrow-up");
+            const rot = { red: 0, green: 90, yellow: 180, blue: 270 }[color];
+            inner = arrowSvg(rot, COLOR_HEX[color]);
           }
         });
       } else if (laneLookup.has(coordKey)) {
         const lane = laneLookup.get(coordKey);
         classes.push("lane", lane.color);
-        cellId = `lane-${lane.color}-${lane.index}`;
       } else if (yardLookup.has(coordKey)) {
         const yard = yardLookup.get(coordKey);
         classes.push("yard-slot", yard.color);
-        cellId = `yard-${yard.color}-${yard.index}`;
-      } else if (finishLookup.has(coordKey)) {
-        const color = finishLookup.get(coordKey);
-        classes.push("finish", color);
-        cellId = `finish-${color}`;
-      } else if (coordKey === keyOf(7, 7)) {
-        classes.push("center-anchor");
       } else {
-        const color = quadrantColor(row, col);
-        if (color) {
-          classes.push("home-zone", color);
-        } else {
-          classes.push("blank");
-        }
+        classes.push("blank");
       }
 
-      if (cellId) {
-        content = buildTokens(placementsFor(cellId));
-      }
-
-      return `<div class="${classes.join(" ")}">${content}</div>`;
+      return `<div class="${classes.join(" ")}" data-row="${row}" data-col="${col}">${inner}</div>`;
     }
 
-    function buildGrid() {
+    function ensureBoardDom() {
+      if (boardInitialized) {
+        return;
+      }
+      boardInitialized = true;
+
       const cells = [];
       for (let row = 0; row < 15; row += 1) {
         for (let col = 0; col < 15; col += 1) {
           cells.push(cellMarkup(row, col));
         }
       }
-      return cells.join("");
-    }
 
-    function render() {
       const app = document.getElementById("app");
       app.innerHTML = `
-          <div class="stage">
-            <div class="board-wrap">
+        <div class="stage" id="stage">
+          <div class="board-frame">
+            <div class="board-surface" id="surface">
               <div class="board-decoration">
-                ${buildDecorations()}
+                ${["red", "green", "yellow", "blue"].map((color) => `
+                  <div class="home-panel ${color}" id="panel-${color}">
+                    <div class="yard-nameplate">
+                      <span class="yard-dot ${color}"></span>
+                      <span class="yard-name" id="yard-name-${color}">Player</span>
+                    </div>
+                  </div>
+                `).join("")}
+                ${buildCenterSvg()}
               </div>
-              <div class="board-grid">
-                ${buildGrid()}
+              <div class="board-grid">${cells.join("")}</div>
+              <div class="token-layer" id="tokenLayer">
+                <div class="target-indicator" id="targetIndicator">
+                  <div class="target-ring"></div>
+                  <span class="target-tag" id="targetTag"></span>
+                </div>
               </div>
             </div>
           </div>
-        `;
+        </div>
+      `;
 
-      app.querySelectorAll("[data-token-id]").forEach((button) => {
-        button.addEventListener("click", () => {
-          emitTokenClick(button.dataset.tokenId);
+      const stage = document.getElementById("stage");
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => setFrameHeight()).observe(stage);
+      }
+      requestAnimationFrame(setFrameHeight);
+    }
+
+    function progressToPoint(color, progress, tokenNumber) {
+      if (progress === -1) {
+        const [r, c] = YARDS[color][tokenNumber];
+        return [c + 0.5, r + 0.5];
+      }
+      if (progress >= 0 && progress <= 50) {
+        const trackIdx = (START_TRACK_INDEX[color] + progress) % 52;
+        const [r, c] = TRACK[trackIdx];
+        return [c + 0.5, r + 0.5];
+      }
+      if (progress >= 51 && progress <= 55) {
+        const [r, c] = LANES[color][progress - 51];
+        return [c + 0.5, r + 0.5];
+      }
+      return FINISH_CLUSTERS[color][1][0];
+    }
+
+    function computeFinalLayouts(tokens) {
+      const groups = new Map();
+      tokens.forEach((token) => {
+        const key = token.cell_id;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(token);
+      });
+
+      const layout = new Map();
+      groups.forEach((group, cellId) => {
+        const count = group.length;
+        group.forEach((token, idx) => {
+          if (cellId.startsWith("yard-")) {
+            const [cx, cy] = progressToPoint(token.color, -1, token.number);
+            layout.set(token.id, { x: cx, y: cy, sizePct: 5.0 });
+            return;
+          }
+          if (cellId.startsWith("finish-")) {
+            const bucket = Math.min(count, 4);
+            const coords = FINISH_CLUSTERS[token.color][bucket];
+            const [fx, fy] = coords[idx % coords.length];
+            const sizePct = count === 1 ? 4.3 : count === 2 ? 3.5 : 3.0;
+            layout.set(token.id, { x: fx, y: fy, sizePct });
+            return;
+          }
+
+          const [cx, cy] = progressToPoint(token.color, token.progress, token.number);
+          if (count === 1) {
+            layout.set(token.id, { x: cx, y: cy, sizePct: 4.9 });
+          } else if (count === 2) {
+            const offsets = [[-0.19, -0.09], [0.19, 0.09]];
+            const [ox, oy] = offsets[idx];
+            layout.set(token.id, { x: cx + ox, y: cy + oy, sizePct: 3.85 });
+          } else if (count === 3) {
+            const offsets = [[-0.19, -0.17], [0.19, -0.17], [0, 0.19]];
+            const [ox, oy] = offsets[idx];
+            layout.set(token.id, { x: cx + ox, y: cy + oy, sizePct: 3.5 });
+          } else if (count === 4) {
+            const offsets = [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]];
+            const [ox, oy] = offsets[idx];
+            layout.set(token.id, { x: cx + ox, y: cy + oy, sizePct: 3.3 });
+          } else {
+            const cols = 3;
+            const colIdx = idx % cols;
+            const rowIdx = Math.floor(idx / cols);
+            const ox = (colIdx - 1) * 0.27;
+            const oy = (rowIdx - 0.5) * 0.27;
+            layout.set(token.id, { x: cx + ox, y: cy + oy, sizePct: 2.75 });
+          }
         });
       });
 
-      requestAnimationFrame(setFrameHeight);
+      return layout;
+    }
+
+    function showTargetPreview(token) {
+      const indicator = document.getElementById("targetIndicator");
+      const tag = document.getElementById("targetTag");
+      if (!indicator || !token || token.to_progress === null || token.to_progress === undefined) {
+        return;
+      }
+
+      const [tx, ty] = progressToPoint(token.color, token.to_progress, token.number);
+      indicator.style.left = `${(tx / 15) * 100}%`;
+      indicator.style.top = `${(ty / 15) * 100}%`;
+      indicator.classList.remove("capture", "finish");
+
+      if (token.would_capture) {
+        indicator.classList.add("capture");
+        tag.textContent = "Capture!";
+        tag.style.display = "inline-block";
+      } else if (token.finishes) {
+        indicator.classList.add("finish");
+        tag.textContent = "Home!";
+        tag.style.display = "inline-block";
+      } else {
+        tag.style.display = "none";
+      }
+
+      indicator.classList.add("visible");
+    }
+
+    function hideTargetPreview() {
+      const indicator = document.getElementById("targetIndicator");
+      if (indicator) {
+        indicator.classList.remove("visible");
+      }
+    }
+
+    function spawnRipple(x, y) {
+      const layer = document.getElementById("tokenLayer");
+      if (!layer) return;
+      const el = document.createElement("div");
+      el.className = "ripple";
+      el.style.left = `${(x / 15) * 100}%`;
+      el.style.top = `${(y / 15) * 100}%`;
+      layer.appendChild(el);
+      window.setTimeout(() => el.remove(), 550);
+    }
+
+    function updateCornerPanels(state) {
+      const playerByColor = new Map((state.players || []).map((p) => [p.color, p]));
+      ["red", "green", "yellow", "blue"].forEach((color) => {
+        const panel = document.getElementById(`panel-${color}`);
+        const nameEl = document.getElementById(`yard-name-${color}`);
+        const player = playerByColor.get(color);
+
+        panel.classList.toggle("inactive", !player);
+        panel.classList.toggle("active-turn", Boolean(player) && state.current_color === color);
+        nameEl.textContent = player ? player.name : "Inactive";
+      });
+    }
+
+    function ensureTokenElement(token) {
+      const layer = document.getElementById("tokenLayer");
+      let el = tokenElements.get(token.id);
+      if (!el) {
+        el = document.createElement("button");
+        el.type = "button";
+        el.className = `token ${token.color}`;
+        el.innerHTML = `<span class="token-num">${token.label}</span>`;
+        el.addEventListener("click", () => {
+          const latest = currentBoardState.tokens.find((t) => t.id === token.id);
+          if (latest && latest.movable) {
+            hideTargetPreview();
+            emitTokenClick(token.id);
+          }
+        });
+        el.addEventListener("mouseenter", () => {
+          const latest = currentBoardState.tokens.find((t) => t.id === token.id);
+          if (latest && latest.movable) {
+            showTargetPreview(latest);
+          }
+        });
+        el.addEventListener("mouseleave", hideTargetPreview);
+        el.addEventListener("focus", () => {
+          const latest = currentBoardState.tokens.find((t) => t.id === token.id);
+          if (latest && latest.movable) {
+            showTargetPreview(latest);
+          }
+        });
+        el.addEventListener("blur", hideTargetPreview);
+        layer.appendChild(el);
+        tokenElements.set(token.id, el);
+      }
+      return el;
+    }
+
+    function applyTokenPosition(el, pos) {
+      el.style.left = `${(pos.x / 15) * 100}%`;
+      el.style.top = `${(pos.y / 15) * 100}%`;
+      el.style.width = `${pos.sizePct}%`;
+      el.style.height = `${pos.sizePct}%`;
+    }
+
+    function syncTokens(state) {
+      const tokens = state.tokens || [];
+      const activeIds = new Set(tokens.map((t) => t.id));
+
+      // Remove tokens for inactive colors when player count changes
+      Array.from(tokenElements.keys()).forEach((id) => {
+        if (!activeIds.has(id)) {
+          tokenElements.get(id).remove();
+          tokenElements.delete(id);
+        }
+      });
+
+      const finalLayouts = computeFinalLayouts(tokens);
+      const nextNonce = Number(state.move_nonce || 0);
+      const shouldAnimateMove = nextNonce > 0 && nextNonce !== lastAnimatedMoveNonce && state.last_move;
+      lastAnimatedMoveNonce = nextNonce;
+
+      hideTargetPreview();
+      const myRun = ++animRunId;
+
+      if (!shouldAnimateMove) {
+        tokens.forEach((token) => {
+          const el = ensureTokenElement(token);
+          const pos = finalLayouts.get(token.id);
+          el.classList.remove("hopping");
+          el.classList.toggle("movable", Boolean(token.movable));
+          el.classList.toggle("last-moved", Boolean(token.last_moved));
+          el.disabled = !token.movable;
+          el.style.zIndex = token.movable ? "30" : String(10 + token.number);
+          applyTokenPosition(el, pos);
+        });
+        return;
+      }
+
+      const move = state.last_move;
+      const movedToken = tokens.find((t) => t.id === move.token_id);
+      const capturedSet = new Set(move.captured_ids || []);
+
+      // Position all other non-captured tokens immediately at final coordinates
+      tokens.forEach((token) => {
+        const el = ensureTokenElement(token);
+        el.classList.remove("hopping");
+        el.classList.toggle("movable", false);
+        el.classList.toggle("last-moved", false);
+        el.disabled = true;
+
+        if (token.id !== move.token_id && !capturedSet.has(token.id)) {
+          applyTokenPosition(el, finalLayouts.get(token.id));
+        }
+      });
+
+      if (!movedToken) {
+        return;
+      }
+
+      const movedEl = ensureTokenElement(movedToken);
+      const waypoints = [];
+      if (move.from_progress === -1) {
+        waypoints.push(progressToPoint(move.color, 0, movedToken.number));
+      } else {
+        for (let p = move.from_progress + 1; p <= move.to_progress; p += 1) {
+          waypoints.push(progressToPoint(move.color, p, movedToken.number));
+        }
+      }
+
+      const stepMs = waypoints.length <= 1 ? 220 : 105;
+      let stepIdx = 0;
+
+      function nextStep() {
+        if (myRun !== animRunId) return;
+        if (stepIdx < waypoints.length) {
+          const [wx, wy] = waypoints[stepIdx];
+          movedEl.classList.add("hopping");
+          applyTokenPosition(movedEl, { x: wx, y: wy, sizePct: 5.0 });
+          stepIdx += 1;
+          window.setTimeout(nextStep, stepMs);
+          return;
+        }
+
+        // Landing complete: flash capture ripple & return captured tokens, then restore movable halos
+        movedEl.classList.remove("hopping");
+        if (capturedSet.size > 0 && waypoints.length > 0) {
+          const [lx, ly] = waypoints[waypoints.length - 1];
+          spawnRipple(lx, ly);
+        }
+
+        tokens.forEach((token) => {
+          const el = ensureTokenElement(token);
+          const pos = finalLayouts.get(token.id);
+          el.classList.toggle("movable", Boolean(token.movable));
+          el.classList.toggle("last-moved", Boolean(token.last_moved));
+          el.disabled = !token.movable;
+          el.style.zIndex = token.movable ? "30" : String(10 + token.number);
+          applyTokenPosition(el, pos);
+        });
+      }
+
+      // Snap moving token to start of its hop if it wasn't already positioned
+      if (move.from_progress !== undefined) {
+        const [sx, sy] = progressToPoint(move.color, move.from_progress, movedToken.number);
+        applyTokenPosition(movedEl, { x: sx, y: sy, sizePct: 4.9 });
+        void movedEl.offsetWidth;
+      }
+      requestAnimationFrame(nextStep);
     }
 
     window.addEventListener("message", (event) => {
       if (!event.data || event.data.type !== "streamlit:render") {
         return;
       }
+      ensureBoardDom();
 
       const nextState = event.data.args?.board_state || {};
-      currentState.placements = nextState.placements || {};
-      render();
+      currentBoardState = nextState;
+      updateCornerPanels(nextState);
+      syncTokens(nextState);
+      requestAnimationFrame(setFrameHeight);
     });
 
     window.addEventListener("load", () => {
+      ensureBoardDom();
       setComponentReady();
-      render();
       setFrameHeight();
     });
   </script>

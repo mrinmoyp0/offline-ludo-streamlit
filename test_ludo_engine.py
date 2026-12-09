@@ -106,6 +106,70 @@ class LudoEngineTests(unittest.TestCase):
         self.assertEqual(game.winner_color, "red")
         self.assertIn("wins the match", message.lower())
 
+    def test_custom_player_colors_and_validation(self) -> None:
+        game = LudoGame.new_game(
+            player_count=3,
+            player_names=["Maya", "Liam", "Zoe"],
+            player_colors=["blue", "red", "green"],
+        )
+
+        self.assertEqual([p.color for p in game.players], ["blue", "red", "green"])
+        self.assertEqual([p.name for p in game.players], ["Maya", "Liam", "Zoe"])
+        self.assertEqual(game.current_player.color, "blue")
+
+        with self.assertRaises(ValueError):
+            LudoGame.new_game(player_count=2, player_colors=["red", "red"])
+
+        with self.assertRaises(ValueError):
+            LudoGame.new_game(player_count=2, player_colors=["purple", "red"])
+
+    def test_rename_players_preserves_tokens_and_updates_status(self) -> None:
+        game = LudoGame.new_game(player_count=2, player_names=["Asha", "Bharat"])
+        game.roll_dice(value=6)
+        game.move_token("red_0")
+        game.roll_dice(value=4)
+
+        ok, _ = game.rename_players(["Asha K.", "  "])
+
+        self.assertTrue(ok)
+        self.assertEqual(game.players[0].name, "Asha K.")
+        self.assertEqual(game.players[1].name, "Player 2")
+        self.assertEqual(game.players[0].tokens[0].progress, 0)
+        self.assertIn("Asha K.", game.status)
+        self.assertEqual(game.last_roll_player_name, "Asha K.")
+
+    def test_last_roll_attribution_after_no_move_pass(self) -> None:
+        game = LudoGame.new_game(player_count=2, player_names=["Asha", "Bharat"])
+
+        game.roll_dice(value=2)
+
+        self.assertEqual(game.current_player.name, "Bharat")
+        self.assertEqual(game.last_roll, 2)
+        self.assertEqual(game.last_roll_color, "red")
+        self.assertEqual(game.last_roll_player_name, "Asha")
+
+    def test_safe_star_blocks_capture_and_move_records_progress(self) -> None:
+        game = LudoGame.new_game(player_count=2)
+        red = game.players[0]
+        yellow = game.players[1]
+
+        # Track index 8 is a safe star: red progress 8, yellow progress 34
+        red.tokens[0].progress = 5
+        yellow.tokens[0].progress = 34
+        game.active_roll = 3
+
+        self.assertEqual(game.would_capture("red", 8), [])
+        moved, _ = game.move_token("red_0")
+
+        self.assertTrue(moved)
+        self.assertEqual(red.tokens[0].progress, 8)
+        self.assertEqual(yellow.tokens[0].progress, 34)
+        self.assertEqual(game.move_nonce, 1)
+        self.assertIsNotNone(game.last_move)
+        assert game.last_move is not None
+        self.assertEqual(game.last_move.from_progress, 5)
+        self.assertEqual(game.last_move.to_progress, 8)
+
 
 if __name__ == "__main__":
     unittest.main()
