@@ -84,7 +84,6 @@ PAGE_CSS = """
         gap: 0.45rem;
     }
 
-    /* Styled native bordered containers for Setup cards */
     div[data-testid="stVerticalBlockBorderWrapper"] {
         border-radius: 16px !important;
         border: 1px solid var(--line) !important;
@@ -105,7 +104,6 @@ PAGE_CSS = """
         }
     }
 
-    /* Ensure high-contrast form widgets regardless of browser theme */
     div[data-testid="stTextInput"] label p,
     div[data-testid="stSelectbox"] label p,
     div[data-testid="stSegmentedControl"] label p,
@@ -132,7 +130,6 @@ PAGE_CSS = """
         box-shadow: 0 0 0 2px rgba(200, 107, 45, 0.18) !important;
     }
 
-    /* Buttons */
     div.stButton > button,
     div[data-testid="stPopover"] > button,
     div[data-testid="stFormSubmitButton"] > button {
@@ -183,7 +180,6 @@ PAGE_CSS = """
         transform: none;
     }
 
-    /* Segmented Nav */
     div[data-testid="stSegmentedControl"] {
         background: rgba(255, 252, 246, 0.72);
         border: 1px solid var(--line);
@@ -191,7 +187,6 @@ PAGE_CSS = """
         padding: 3px;
     }
 
-    /* Custom Cards */
     .brand-bar {
         display: flex;
         align-items: center;
@@ -318,7 +313,6 @@ PAGE_CSS = """
     .swatch.yellow { background: var(--yellow); }
     .swatch.blue { background: var(--blue); }
 
-    /* Scoreboard */
     .board-card {
         border-radius: 16px;
         padding: 0.74rem 0.9rem;
@@ -496,7 +490,6 @@ PAGE_CSS = """
 
 
 def clean_html(markup: str) -> str:
-    """Strip leading indentation so Markdown never turns HTML lines into code blocks."""
     return "\n".join(line.lstrip() for line in markup.splitlines()).strip()
 
 
@@ -529,13 +522,11 @@ def ensure_state() -> None:
 
 
 def set_player_count(new_count: int) -> None:
-    """Switch player count while keeping every slot assigned to a unique color."""
     if new_count not in COLORS_BY_COUNT:
         return
 
     current_slots = [str(st.session_state.get(f"setup_player_color_{i}", ALL_COLORS[i])) for i in range(4)]
 
-    # If still at the default 4-player order and switching to 2 players, pair opposite corners cleanly.
     if new_count == 2 and tuple(current_slots[:2]) == ("red", "green") and tuple(current_slots[2:]) == ("yellow", "blue"):
         desired = ["red", "yellow", "green", "blue"]
         for i, c in enumerate(desired):
@@ -560,7 +551,6 @@ def set_player_count(new_count: int) -> None:
 
 
 def assign_player_color(slot_index: int, target_color: str) -> None:
-    """Assign target_color to slot_index, automatically swapping with whichever slot held it."""
     if target_color not in ALL_COLORS:
         return
     old_color = str(st.session_state.get(f"setup_player_color_{slot_index}", ALL_COLORS[slot_index]))
@@ -818,7 +808,7 @@ def scoreboard_markup(game: LudoGame) -> str:
 @st.dialog("Rename Players")
 def open_rename_dialog(game: LudoGame) -> None:
     match_id = int(st.session_state.match_id)
-    st.caption("Edit player names below — your current board positions stay intact.")
+    st.caption("Edit player names below. Current token positions stay intact.")
     new_names: list[str] = []
     for idx, player in enumerate(game.players):
         val = st.text_input(

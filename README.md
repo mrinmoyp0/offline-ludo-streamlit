@@ -14,11 +14,11 @@ streamlit run app.py
 ## Features
 
 - Offline local play for 2, 3, or 4 players on the same device
-- Interactive 15x15 Ludo board with classic 4-triangle center home finish, corner player nameplates, destination hover previews, and step-by-step token hopping animations
-- Clickable 3D dice tray with multi-axis tumble and landing animations
-- Conflict-free player color selection (automatic color swapping across Red, Green, Yellow, and Blue corners)
-- Live player renaming mid-match without losing board state
-- Match history, token progress summary, and built-in rules reference
+- Custom 15x15 Ludo board with center home triangles, corner player names, move previews, and animated tokens
+- Clickable 3D dice roller with roll animation
+- Flexible player setup with custom names and automatic color swapping
+- Mid-match player renaming without resetting token positions
+- Match history, token progress summary, and rules list
 
 ## Rules Implemented
 

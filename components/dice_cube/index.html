@@ -164,7 +164,6 @@
       transform: rotateX(0deg) rotateY(0deg);
     }
 
-    /* Solid interior core so no background ever leaks through corners during 3D spin */
     .core {
       position: absolute;
       inset: 2px;
@@ -589,7 +588,6 @@
       isRolling = true;
       updateReadout(true);
 
-      // Ensure cube lifts up, spins through 2+ crisp full rotations, and drops cleanly on target face
       const minTurnsX = 2 + Math.floor(Math.random() * 2);
       const minTurnsY = 2 + Math.floor(Math.random() * 2);
       cumX = nextSpinAngle(cumX, target.x, minTurnsX);
@@ -604,14 +602,12 @@
         els.cube.style.transform = `rotateX(${cumX}deg) rotateY(${cumY}deg)`;
       });
 
-      // Drop back onto the tray near end of spin for tactile landing
       window.setTimeout(() => {
         if (mySeq !== animSeq) return;
         els.cubeBounce.classList.remove("airborne");
         els.shadow.classList.remove("airborne");
       }, 420);
 
-      // Reveal landed number cleanly as cube settles
       window.setTimeout(() => {
         if (mySeq !== animSeq) return;
         isRolling = false;

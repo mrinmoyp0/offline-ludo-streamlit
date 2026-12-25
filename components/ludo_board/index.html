@@ -87,7 +87,6 @@
       pointer-events: none;
     }
 
-    /* Home Corner Yards */
     .home-panel {
       position: relative;
       border: 1.5px solid #49311e;
@@ -203,7 +202,6 @@
       color: rgba(64, 47, 31, 0.55);
     }
 
-    /* Classic 4-Triangle Center Home Finish */
     .center-home {
       grid-column: 7 / span 3;
       grid-row: 7 / span 3;
@@ -218,7 +216,6 @@
       height: 100%;
     }
 
-    /* Grid Cells */
     .cell {
       position: relative;
       display: flex;
@@ -238,7 +235,6 @@
       background: var(--board-bg);
     }
 
-    /* Remove outer double borders where track meets frame */
     .cell[data-row="0"].track,
     .cell[data-row="0"].arrow-cell { border-top: none; }
     .cell[data-col="0"].track,
@@ -296,7 +292,6 @@
       pointer-events: none;
     }
 
-    /* Token Overlay & Target Preview */
     .token-layer {
       position: absolute;
       inset: 0;
@@ -388,7 +383,6 @@
       }
     }
 
-    /* Tactile Ludo Pawn Tokens */
     .token {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -964,7 +958,6 @@
       const tokens = state.tokens || [];
       const activeIds = new Set(tokens.map((t) => t.id));
 
-      // Remove tokens for inactive colors when player count changes
       Array.from(tokenElements.keys()).forEach((id) => {
         if (!activeIds.has(id)) {
           tokenElements.get(id).remove();
@@ -998,7 +991,6 @@
       const movedToken = tokens.find((t) => t.id === move.token_id);
       const capturedSet = new Set(move.captured_ids || []);
 
-      // Position all other non-captured tokens immediately at final coordinates
       tokens.forEach((token) => {
         const el = ensureTokenElement(token);
         el.classList.remove("hopping");
@@ -1039,7 +1031,6 @@
           return;
         }
 
-        // Landing complete: flash capture ripple & return captured tokens, then restore movable halos
         movedEl.classList.remove("hopping");
         if (capturedSet.size > 0 && waypoints.length > 0) {
           const [lx, ly] = waypoints[waypoints.length - 1];
@@ -1057,7 +1048,6 @@
         });
       }
 
-      // Snap moving token to start of its hop if it wasn't already positioned
       if (move.from_progress !== undefined) {
         const [sx, sy] = progressToPoint(move.color, move.from_progress, movedToken.number);
         applyTokenPosition(movedEl, { x: sx, y: sy, sizePct: 4.9 });

@@ -280,7 +280,6 @@ class LudoGame:
         return True, message
 
     def rename_players(self, player_names: list[str]) -> tuple[bool, str]:
-        """Update player display names mid-match while preserving board progress."""
         for index, player in enumerate(self.players):
             raw_name = player_names[index] if index < len(player_names) else ""
             cleaned = raw_name.strip()
@@ -305,7 +304,6 @@ class LudoGame:
         return {move.token_id for move in self.legal_moves()}
 
     def cell_id_for_progress(self, color: str, progress: int, token_number: int = 0) -> str:
-        """Map a player color and token progress to a board cell identifier."""
         if progress == -1:
             return f"yard-{color}-{token_number}"
         if 0 <= progress <= 50:
@@ -326,7 +324,6 @@ class LudoGame:
         return self.absolute_track_index(color, progress) in SAFE_TRACK_INDICES
 
     def would_capture(self, moving_color: str, progress: int) -> list[str]:
-        """Return opposing token ids that would be captured at the given progress."""
         if progress < 0 or progress > 50 or self.is_safe_position(moving_color, progress):
             return []
 

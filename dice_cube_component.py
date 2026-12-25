@@ -15,7 +15,6 @@ def render_dice_cube(
     key: str = "classic_ludo_dice_cube",
     height: int = 192,
 ) -> dict[str, Any] | None:
-    """Render the interactive 3D dice tray and return click events when rolled."""
     return _DICE_CUBE(
         dice_state=state,
         height=height,
