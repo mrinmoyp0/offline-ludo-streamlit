@@ -1,8 +1,8 @@
 # Offline Ludo
 
-A local multiplayer Ludo game built with Streamlit.
+A local pass-and-play Ludo game built with Python and Streamlit.
 
-The gameplay rules live in Python, while the board itself is rendered by a custom HTML/CSS/JS Streamlit component. It supports offline play for 2, 3, or 4 people on the same device.
+Game state and rules are handled in Python, while the board and 3D dice are rendered with custom HTML/CSS/JS Streamlit components. Supports 2, 3, or 4 players.
 
 ## Run it
 
@@ -13,20 +13,20 @@ streamlit run app.py
 
 ## Features
 
-- Offline local play for 2, 3, or 4 players on the same device
-- Custom 15x15 Ludo board with center home triangles, corner player names, move previews, and animated tokens
+- Local pass-and-play for 2, 3, or 4 players
+- Custom 15x15 Ludo board with corner yards, center home triangles, move previews, and animated tokens
 - Clickable 3D dice roller with roll animation
-- Flexible player setup with custom names and automatic color swapping
+- Player setup with custom names and automatic color swapping
 - Mid-match player renaming without resetting token positions
-- Match history, token progress summary, and rules list
+- Match log, token progress summary, and rules reference
 
-## Rules Implemented
+## Rules
 
-- A token needs a 6 to leave the yard
-- Exact rolls are required to reach home
-- Safe start and star squares cannot be used for captures
-- Captures send opponents back to their yard
-- Rolling a 6, capturing a token, or reaching home grants another roll
+- Roll a 6 to move a token out of the yard
+- Exact roll required to reach the center home triangle
+- Start squares and star squares are safe from captures
+- Capturing an opponent's token sends it back to the yard
+- Rolling a 6, capturing a token, or reaching home gives a bonus roll
 - Three consecutive sixes forfeit the turn
 
 ## Tests
